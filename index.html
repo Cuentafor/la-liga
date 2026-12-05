@@ -84,9 +84,11 @@ h1.ptitle .bub{width:52px;height:52px;border-radius:16px;display:grid;place-item
 
 /* ---------- Selector Primera / Segunda ---------- */
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:22px;padding:6px;margin:0 0 18px}
-.seg-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px);border-radius:17px;background:var(--accent);box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.3,.8,.25,1)}
-.seg[data-active="esp.2"] .seg-ind{transform:translateX(100%)}
-.seg button{position:relative;z-index:1;min-height:62px;border-radius:17px;font-family:var(--disp);font-weight:800;font-size:1.45rem;letter-spacing:.03em;text-transform:uppercase;color:var(--ink2);transition:color .25s}
+.seg-ind{position:absolute;top:6px;left:6px;width:calc(50% - 6px);height:calc(50% - 6px);border-radius:17px;background:var(--accent);box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.3,.8,.25,1)}
+.seg[data-i="1"] .seg-ind{transform:translateX(100%)}
+.seg[data-i="2"] .seg-ind{transform:translateY(100%)}
+.seg[data-i="3"] .seg-ind{transform:translate(100%,100%)}
+.seg button{position:relative;z-index:1;min-height:58px;border-radius:17px;font-family:var(--disp);font-weight:800;font-size:1.4rem;letter-spacing:.03em;text-transform:uppercase;color:var(--ink2);transition:color .25s}
 .seg button[aria-pressed="true"]{color:#fff}
 
 /* ---------- Escudos ---------- */
@@ -220,6 +222,28 @@ h1.ptitle .bub{width:52px;height:52px;border-radius:16px;display:grid;place-item
 .mini .side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:700;font-size:1rem;line-height:1.15}
 .mini .score{font-size:2.6rem}
 
+/* ---------- Competiciones y rondas ---------- */
+:root{--copa-ink:#8A5D00}
+@media (prefers-color-scheme:dark){:root{--copa-ink:#F6C445}}
+.cchip{display:inline-flex;align-items:center;gap:6px;font-family:var(--disp);font-weight:800;font-size:1.02rem;text-transform:uppercase;letter-spacing:.05em;padding:4px 12px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.cchip.copa{background:var(--amber-soft);color:var(--copa-ink)}
+.cchip.liga{background:var(--chip);color:var(--ink2)}
+.hero .cchip{background:rgba(255,255,255,.18);color:#fff}
+.mc-round{text-align:center;margin:-2px 0 12px}
+.nx-r{align-self:flex-start}
+.rounds{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.rounds li{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.rounds li:last-child{border-bottom:0}
+.rounds .rn{flex:1;font-weight:700;font-size:1.15rem;line-height:1.2}
+.rounds .rd{display:block;font-size:.95rem;color:var(--ink2);margin-top:3px}
+.rounds .st{font-family:var(--disp);font-weight:800;font-size:1rem;text-transform:uppercase;letter-spacing:.05em;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.rounds li.now{background:var(--amber-soft)}
+.rounds li.now .st{background:var(--amber);color:#1B1300}
+.rounds li.done .st{background:var(--green-soft);color:var(--green)}
+.bigline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bigline b{font-family:var(--disp);font-weight:800;font-size:3rem;line-height:1;color:var(--blue)}
+.bigline span{font-family:var(--disp);font-weight:800;font-size:1.6rem}
+
 /* ---------- Avisos, vacío, carga, botones anchos, pie ---------- */
 .banner{display:flex;align-items:flex-start;gap:12px;border-radius:20px;padding:14px 16px;font-weight:700;font-size:1.02rem;line-height:1.3;margin:0 0 16px}
 .banner .ic{font-size:1.6rem;margin-top:1px}
@@ -323,6 +347,7 @@ const CONFIG = {
   FAV_NAME: 'Atlético de Madrid',
   FAV_SHORT: 'Atlético',
   FAV_LEAGUE: 'esp.1',
+  FAV_LEAGUES: ['esp.1', 'uefa.champions', 'esp.copa_del_rey'],   // competiciones donde se sigue al Atlético
   FAV_LOGO: 'https://a.espncdn.com/i/teamlogos/soccer/500/1068.png',
   REFRESH_MS: 60000,              // actualización automática: cada minuto
   // Opcional: si algún día ESPN bloquea las peticiones desde el navegador,
@@ -332,18 +357,36 @@ const CONFIG = {
 };
 const LEAGUES = {
   'esp.1': { short: 'Primera', long: 'Primera División' },
-  'esp.2': { short: 'Segunda', long: 'Segunda División' }
+  'esp.2': { short: 'Segunda', long: 'Segunda División' },
+  'uefa.champions': { short: 'Champions', long: 'Champions League', cup: true },
+  'esp.copa_del_rey': { short: 'Copa', long: 'Copa del Rey', cup: true, noTable: true }
 };
+const LG_KEYS = Object.keys(LEAGUES);
+const compLabel = lg => ({ 'esp.1': 'La Liga', 'esp.2': 'Segunda', 'uefa.champions': 'Champions', 'esp.copa_del_rey': 'Copa del Rey' }[lg] || '');
 const API = 'https://site.api.espn.com/apis';
 const U = {
   board: (lg, d) => `${API}/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`,
+  def: lg => `${API}/site/v2/sports/soccer/${lg}/scoreboard`,
   table: lg => `${API}/v2/sports/soccer/${lg}/standings`
 };
 const NAME_FIX = {
   'Atlético Madrid': 'Atlético de Madrid',
   'Celta Vigo': 'Celta de Vigo',
   'Real Sociedad II': 'Real Sociedad B',
-  'RC Celta Fortuna': 'Celta Fortuna'
+  'RC Celta Fortuna': 'Celta Fortuna',
+  'Bayern Munich': 'Bayern de Múnich',
+  'Internazionale': 'Inter de Milán',
+  'Inter Milan': 'Inter de Milán',
+  'AC Milan': 'Milan',
+  'Napoli': 'Nápoles',
+  'AS Roma': 'Roma',
+  'Sporting CP': 'Sporting de Portugal',
+  'FC Porto': 'Oporto',
+  'Club Brugge': 'Brujas',
+  'Bayer Leverkusen': 'Leverkusen',
+  'Red Bull Salzburg': 'Salzburgo',
+  'PSV Eindhoven': 'PSV',
+  'Feyenoord Rotterdam': 'Feyenoord'
 };
 const ORD = ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo',
   'undécimo', 'duodécimo', 'decimotercero', 'decimocuarto', 'decimoquinto', 'decimosexto', 'decimoséptimo',
@@ -407,6 +450,10 @@ function zoneName(t) {
   if (/europa/i.test(t)) return 'Europa League';
   if (/conference/i.test(t)) return 'Conference League';
   if (/relegation/i.test(t)) return 'Descenso';
+  if (/round of 16/i.test(t)) return 'Pasa a octavos';
+  if (/unseeded/i.test(t)) return 'Eliminatoria previa';
+  if (/seeded/i.test(t)) return 'Eliminatoria previa (cabeza de serie)';
+  if (/eliminat/i.test(t)) return 'Eliminado';
   if (/promotion.*play/i.test(t)) return 'Promoción de ascenso';
   if (/promotion/i.test(t)) return 'Ascenso directo';
   return t;
@@ -491,6 +538,7 @@ function normEvent(ev, lg) {
   };
   const e = {
     id: String(ev.id), date: new Date(ev.date), lg,
+    round: LEAGUES[lg]?.cup ? roundName(ev.season?.slug || comp.altGameNote || '') : '',
     state: type.state || 'pre', name: type.name || '', clock: st.displayClock || '', detail: type.shortDetail || '',
     home: mk(side('home')), away: mk(side('away')), goals, venue: comp.venue?.fullName || ''
   };
@@ -509,11 +557,64 @@ function calDays(j) {
   });
   return [...out].sort();
 }
+/* Nombre de la ronda en castellano (Copa y Champions) */
+function roundName(s) {
+  s = String(s || '').toLowerCase();
+  if (!s) return '';
+  const md = s.match(/matchday\s*(\d+)/);
+  if (md) return 'Jornada ' + md[1];
+  if (/qualif|prelim/.test(s)) return 'Ronda previa';
+  if (/league[- ]?(phase|stage)/.test(s)) return 'Fase liga';
+  if (/knockout.*play|play-?off/.test(s)) return 'Eliminatoria previa';
+  if (/first/.test(s)) return 'Primera ronda';
+  if (/second/.test(s)) return 'Segunda ronda';
+  if (/third/.test(s)) return 'Tercera ronda';
+  if (/32/.test(s)) return 'Dieciseisavos';
+  if (/16/.test(s)) return 'Octavos de final';
+  if (/quarter/.test(s)) return 'Cuartos de final';
+  if (/semi/.test(s)) return 'Semifinales';
+  if (/final/.test(s)) return 'Final';
+  return '';
+}
+function parseRounds(j) {
+  const raw = j?.leagues?.[0]?.calendar || [], out = [];
+  const add = x => {
+    if (!x || !x.startDate) return;
+    out.push({ name: roundName(x.label || x.value) || x.label || '', start: new Date(x.startDate), end: new Date(x.endDate || x.startDate) });
+  };
+  raw.forEach(x => { if (x && Array.isArray(x.entries)) x.entries.forEach(add); else if (x && typeof x === 'object') add(x); });
+  return out.filter(r => r.name && !isNaN(r.start)).sort((a, b) => a.start - b.start);
+}
+function normBoard(j, lg, d) {
+  const cup = !!LEAGUES[lg]?.cup;
+  return {
+    day: d, events: (j.events || []).map(e => normEvent(e, lg)).sort((a, b) => a.date - b.date),
+    calendar: cup ? [] : calDays(j), rounds: cup ? parseRounds(j) : []
+  };
+}
 async function board(lg, d) {
   const t = todayYMD();
   const ttl = d === t ? 50e3 : (d < t ? 6 * 3600e3 : 15 * 60e3);
-  const j = await getJSON(U.board(lg, d), ttl, d === t);
-  return { day: d, events: (j.events || []).map(e => normEvent(e, lg)).sort((a, b) => a.date - b.date), calendar: calDays(j) };
+  return normBoard(await getJSON(U.board(lg, d), ttl, d === t), lg, d);
+}
+/* Sin fecha: ESPN devuelve la jornada o ronda actual de la competición */
+async function defBoard(lg) { return normBoard(await getJSON(U.def(lg), 15 * 60e3, false), lg, ''); }
+function uniqueEvents(results, keep) {
+  const seen = new Set(), out = [];
+  results.forEach(r => { if (r.status === 'fulfilled') r.value.events.forEach(e => { if (!seen.has(e.id) && keep(e)) { seen.add(e.id); out.push(e); } }); });
+  return out.sort((a, b) => a.date - b.date);
+}
+/* Copas: partidos de los próximos días (y la ronda actual) */
+async function cupUpcoming(lg, days) {
+  const res = await Promise.allSettled([defBoard(lg), board(lg, todayYMD()), ...fallbackDays(1, days).map(d => board(lg, d))]);
+  if (res.every(r => r.status === 'rejected')) throw new Error('sin datos');
+  const r0 = res.find(r => r.status === 'fulfilled' && r.value.rounds.length);
+  return { evs: uniqueEvents(res, () => true), rounds: r0 ? r0.value.rounds : [] };
+}
+/* Copas: resultados de los últimos días */
+async function cupRecent(lg, days) {
+  const res = await Promise.allSettled([defBoard(lg), ...fallbackDays(-1, days).map(d => board(lg, d))]);
+  return uniqueEvents(res, e => e.state === 'post' && !isOff(e) && ymd(e.date) < todayYMD());
 }
 async function table(lg) {
   const j = await getJSON(U.table(lg), 5 * 60e3, true);
@@ -548,22 +649,35 @@ async function findFav(lg, days, mode) {
   return null;
 }
 function fallbackDays(dir, n) { const out = []; for (let i = 1; i <= n; i++) out.push(ymd(addDays(new Date(), dir * i))); return out; }
+const FAV_CUPS = () => CONFIG.FAV_LEAGUES.filter(lg => LEAGUES[lg]?.cup);
+/* Partido de hoy y próximo partido del favorito en todas sus competiciones */
 async function favSummary() {
-  const lg = CONFIG.FAV_LEAGUE, t = todayYMD();
-  const tb = await board(lg, t);
-  const today = tb.events.find(isFav) || null;
+  const t = todayYMD();
+  const res = await Promise.allSettled(CONFIG.FAV_LEAGUES.map(lg => board(lg, t)));
+  if (res.every(r => r.status === 'rejected')) throw res[0].reason;
+  let today = null, cal = [];
+  res.forEach((r, i) => {
+    if (r.status !== 'fulfilled') return;
+    if (CONFIG.FAV_LEAGUES[i] === CONFIG.FAV_LEAGUE) cal = r.value.calendar;
+    const e = r.value.events.find(isFav);
+    if (e && (!today || e.date < today.date)) today = e;
+  });
   let next = null;
   if (!today || today.state === 'post') {
-    const days = tb.calendar.length ? tb.calendar.filter(d => d > t) : fallbackDays(1, 10);
-    next = await findFav(lg, days, 'next');
+    const tasks = [findFav(CONFIG.FAV_LEAGUE, cal.length ? cal.filter(d => d > t) : fallbackDays(1, 10), 'next')];
+    FAV_CUPS().forEach(lg => tasks.push(defBoard(lg).then(b => b.events.filter(e => isFav(e) && e.state === 'pre' && ymd(e.date) > t))));
+    const c = (await Promise.allSettled(tasks)).flatMap(r => r.status === 'fulfilled' ? [].concat(r.value || []) : []).filter(Boolean);
+    next = c.sort((a, b) => a.date - b.date)[0] || null;
   }
-  return { today, next, cal: tb.calendar };
+  return { today, next, cal };
 }
 async function favLast(sum) {
   if (sum.today && sum.today.state === 'post' && !isOff(sum.today)) return sum.today;
   const t = todayYMD();
-  const days = sum.cal.length ? sum.cal.filter(d => d < t).reverse() : fallbackDays(-1, 10);
-  return findFav(CONFIG.FAV_LEAGUE, days, 'last');
+  const tasks = [findFav(CONFIG.FAV_LEAGUE, sum.cal.length ? sum.cal.filter(d => d < t).reverse() : fallbackDays(-1, 10), 'last')];
+  FAV_CUPS().forEach(lg => tasks.push(cupRecent(lg, 7).then(evs => evs.filter(isFav))));
+  const c = (await Promise.allSettled(tasks)).flatMap(r => r.status === 'fulfilled' ? [].concat(r.value || []) : []).filter(Boolean);
+  return c.sort((a, b) => b.date - a.date)[0] || null;
 }
 
 /* ---------- Textos para leer en voz alta ---------- */
@@ -613,15 +727,26 @@ function matchCard(e, opts = {}) {
   const mid = isOff(e) ? `<div class="koff">${hhmm(e.date)}</div>`
     : showScore ? `<div class="score">${esc(e.home.score)}<i>–</i>${esc(e.away.score)}</div>`
     : `<div class="ktime">${hhmm(e.date)}</div>`;
+  const chip = compChip(e, opts.showComp);
   return `<article class="mc${isFav(e) ? ' fav' : ''}${changed ? ' changed' : ''}">
     <div class="mc-top">${pill(e, opts.withDay)}${isFav(e) ? `<span class="favtag">${ico('heart', 'fill')}Tu equipo</span>` : ''}</div>
+    ${chip ? `<div class="mc-round">${chip}</div>` : ''}
     <div class="mc-row">${team(e.home, hs, as)}<div class="mc-c">${mid}</div>${team(e.away, as, hs)}</div>
     ${opts.venue && e.venue ? `<div class="mc-venue">${ico('pin')}${esc(e.venue)}</div>` : ''}
   </article>`;
 }
+/* Etiqueta de competición / ronda. withComp: incluye el nombre de la competición */
+function compChip(e, withComp) {
+  const cls = e.lg === 'esp.copa_del_rey' ? ' copa' : LEAGUES[e.lg]?.cup ? '' : ' liga';
+  const parts = [];
+  if (withComp) parts.push(compLabel(e.lg));
+  if (e.round) parts.push(e.round);
+  return parts.length ? `<span class="cchip${cls}">${esc(parts.join(' · '))}</span>` : '';
+}
+const compWords = e => LEAGUES[e.lg]?.cup ? ` de ${compLabel(e.lg)}${e.round ? ', ' + e.round : ''}` : '';
 function leagueToggle() {
-  return `<div class="seg" role="group" aria-label="Liga" data-active="${S.league}"><span class="seg-ind"></span>
-    ${Object.entries(LEAGUES).map(([k, v]) => `<button class="press" data-lg="${k}" aria-pressed="${S.league === k}">${v.short}</button>`).join('')}
+  return `<div class="seg" role="group" aria-label="Competición" data-i="${LG_KEYS.indexOf(S.league)}"><span class="seg-ind"></span>
+    ${LG_KEYS.map(k => `<button class="press" data-lg="${k}" aria-pressed="${S.league === k}">${LEAGUES[k].short}</button>`).join('')}
   </div>`;
 }
 function readBtn() {
@@ -645,11 +770,19 @@ const errorView = () => `<div class="banner b-warn">${ico('alert')}<span>No se h
 const offlineBanner = () => S.offline ? `<div class="banner b-warn">${ico('alert')}<span>Sin conexión. Se muestran los últimos datos guardados. Se volverá a intentar en un minuto.</span></div>` : '';
 const emptyBox = (icon, text) => `<div class="empty"><div class="bub">${ico(icon)}</div><p>${text}</p></div>`;
 
-const TITLES = {
-  vivo: ['Partidos de hoy', 'live', 'var(--live)'],
-  tabla: ['Clasificación', 'trophy', 'var(--blue)'],
-  prox: ['Próximos partidos', 'cal', 'var(--green)']
-};
+function titleFor(screen) {
+  if (screen === 'vivo') return ['Partidos de hoy', 'live', 'var(--live)'];
+  if (screen === 'tabla') return LEAGUES[S.league].noTable ? ['Rondas de la Copa', 'trophy', 'var(--amber)'] : ['Clasificación', 'trophy', 'var(--blue)'];
+  if (screen === 'prox') return ['Próximos partidos', 'cal', 'var(--green)'];
+  return null;
+}
+const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const shortDate = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
+function dateRange(a, b) {
+  if (ymd(a) === ymd(b)) return shortDate(a);
+  if (a.getMonth() === b.getMonth()) return `${a.getDate()} – ${shortDate(b)}`;
+  return `${shortDate(a)} – ${shortDate(b)}`;
+}
 
 /* ---------- Pantallas: carga de datos ---------- */
 const LOAD = {
@@ -660,7 +793,10 @@ const LOAD = {
   async vivo() {
     const b = await board(S.league, todayYMD());
     let prev = null;
-    if (!b.events.length) {
+    if (!b.events.length && LEAGUES[S.league].cup) {
+      const rec = await cupRecent(S.league, 7).catch(() => []);
+      if (rec.length) { const d = ymd(rec[rec.length - 1].date); prev = { day: d, events: rec.filter(e => ymd(e.date) === d) }; }
+    } else if (!b.events.length) {
       const t = todayYMD();
       const days = b.calendar.length ? b.calendar.filter(d => d < t).slice(-2).reverse() : fallbackDays(-1, 4);
       for (const d of days) {
@@ -669,9 +805,23 @@ const LOAD = {
     }
     return { b, prev };
   },
-  async tabla() { return { rows: await table(S.league) }; },
+  async tabla() {
+    if (LEAGUES[S.league].noTable) {
+      let rounds = (await board(S.league, todayYMD())).rounds;
+      if (!rounds.length) rounds = (await defBoard(S.league)).rounds;
+      return { rounds };
+    }
+    return { rows: await table(S.league) };
+  },
   async prox() {
     const t = todayYMD();
+    if (LEAGUES[S.league].cup) {
+      const { evs, rounds } = await cupUpcoming(S.league, 7);
+      const groups = new Map();
+      evs.filter(e => e.state === 'pre').forEach(e => { const k = ymd(e.date); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+      const now = new Date();
+      return { groups, nextRound: groups.size ? null : (rounds.find(r => r.start > now) || null) };
+    }
     const tb = await board(S.league, t);
     let days = tb.calendar.filter(d => d >= t).slice(0, 6);
     if (!days.length) days = [t, ...fallbackDays(1, 8)];
@@ -684,9 +834,13 @@ const LOAD = {
   },
   async fav() {
     const sum = await favSummary();
-    const [rows, last] = await Promise.allSettled([table(CONFIG.FAV_LEAGUE), favLast(sum)]);
+    const [rows, last, ucl] = await Promise.allSettled([table(CONFIG.FAV_LEAGUE), favLast(sum),
+      CONFIG.FAV_LEAGUES.includes('uefa.champions') ? table('uefa.champions') : Promise.resolve([])]);
     const r = rows.status === 'fulfilled' ? rows.value : [];
-    return { sum, row: r.find(x => x.fav) || null, last: last.status === 'fulfilled' ? last.value : null };
+    return {
+      sum, row: r.find(x => x.fav) || null, last: last.status === 'fulfilled' ? last.value : null,
+      ucl: ucl.status === 'fulfilled' ? (ucl.value.find(x => x.fav) || null) : null
+    };
   }
 };
 
@@ -707,23 +861,24 @@ function hero(fav) {
   if (showScore) {
     center = `<div class="hm-score">${esc(main.home.score)}<i>–</i>${esc(main.away.score)}</div>`;
     topPill = pill(main);
-    read = main.state === 'in' ? `El ${CONFIG.FAV_SHORT} está jugando: ${readMatch(main)}` : `Hoy ha terminado ${main.home.name} ${main.home.score}, ${main.away.name} ${main.away.score}.`;
+    read = main.state === 'in' ? `El ${CONFIG.FAV_SHORT} está jugando${compWords(main)}: ${readMatch(main)}` : `Hoy ha terminado el partido${compWords(main)}: ${main.home.name} ${main.home.score}, ${main.away.name} ${main.away.score}.`;
   } else {
     const today = ymd(main.date) === todayYMD();
     center = `<div class="hm-day">${esc(dayWord(main.date))}</div><div class="hm-time">${hhmm(main.date)}</div>`;
     topPill = `<span class="pill">${today ? 'Juega hoy' : 'Próximo partido'}</span>`;
-    read = `${today ? 'El ' + CONFIG.FAV_SHORT + ' juega hoy' : 'Próximo partido del ' + CONFIG.FAV_SHORT + ': ' + dayLabel(main.date) + ','} a las ${hhmm(main.date)}, ${vs(main)}.`;
+    read = `${today ? 'El ' + CONFIG.FAV_SHORT + ' juega hoy' + compWords(main) + ',' : 'Próximo partido del ' + CONFIG.FAV_SHORT + compWords(main) + ': ' + dayLabel(main.date) + ','} a las ${hhmm(main.date)}, ${vs(main)}.`;
   }
   if (main === t && t.state === 'post' && fav.next) {
     foot = `<span>Próximo: ${esc(dayWord(fav.next.date))} · ${hhmm(fav.next.date)}</span>`;
     read += ` Próximo partido: ${dayLabel(fav.next.date)}, a las ${hhmm(fav.next.date)}, ${vs(fav.next)}.`;
   }
   const side = x => `<div class="hm-t">${crest(x.logo, 'lg')}<span>${esc(x.name)}</span></div>`;
+  const chip = main.lg !== CONFIG.FAV_LEAGUE ? compChip({ ...main, round: '' }, true) : '';
   return {
     html: `<button class="hero press on-dark${changed ? ' changed' : ''}" data-go="fav">
       <div class="hero-top">${tag}${topPill}</div>
       <div class="hm">${side(main.home)}<div class="hm-c">${center}</div>${side(main.away)}</div>
-      <div class="hero-foot">${foot}<span class="more">Ver más${ico('chev')}</span></div>
+      <div class="hero-foot">${chip}${foot}<span class="more">Ver más${ico('chev')}</span></div>
     </button>`, read
   };
 }
@@ -749,7 +904,7 @@ const VIEW = {
       ${leagueToggle()}
       <div class="tiles">
         <button class="tile t-live press" data-go="vivo"><span class="tile-ic">${ico('live')}</span><span class="tile-lbl">Partidos de hoy</span><span class="tile-sub${live ? ' is-live' : ''}">${live ? '<span class="livedot"></span>' : ''}${esc(sub)}</span></button>
-        <button class="tile t-table press" data-go="tabla"><span class="tile-ic">${ico('trophy')}</span><span class="tile-lbl">Clasifi&shy;cación</span><span class="tile-sub">${esc(LEAGUES[S.league].short)}</span></button>
+        <button class="tile t-table press" data-go="tabla"><span class="tile-ic"${LEAGUES[S.league].noTable ? ' style="background:var(--amber)"' : ''}>${ico('trophy')}</span><span class="tile-lbl">${LEAGUES[S.league].noTable ? 'Rondas' : 'Clasifi&shy;cación'}</span><span class="tile-sub">${esc(LEAGUES[S.league].noTable ? 'Copa del Rey' : LEAGUES[S.league].short)}</span></button>
         <button class="tile t-next press" data-go="prox"><span class="tile-ic">${ico('cal')}</span><span class="tile-lbl">Próximos partidos</span><span class="tile-sub">Días y horas</span></button>
         <button class="tile t-fav press" data-go="fav"><span class="tile-ic">${crest(CONFIG.FAV_LOGO, 'md')}</span><span class="tile-lbl">${esc(CONFIG.FAV_SHORT)}</span><span class="tile-sub">Posición y partidos</span></button>
       </div>`;
@@ -780,8 +935,23 @@ const VIEW = {
     return { html, read };
   },
 
-  tabla({ rows }) {
+  tabla({ rows, rounds }) {
     const lgName = LEAGUES[S.league].long;
+    if (rounds) {
+      if (!rounds.length) return { html: emptyBox('trophy', 'Las rondas de la Copa no están disponibles ahora mismo.'), read: 'Las rondas de la Copa no están disponibles.' };
+      const today = startOfToday(), now = new Date();
+      const cur = rounds.findIndex(r => r.end >= today);
+      let read = 'Copa del Rey. Se juega por eliminatorias, así que no tiene clasificación. ';
+      const html = `<p class="note" style="margin:0 2px 12px">La Copa se juega por eliminatorias, así que no tiene clasificación. Estas son sus rondas:</p>
+      <ul class="rounds">${rounds.map((r, i) => {
+        const st = cur === -1 || i < cur ? 'done' : i === cur ? 'now' : '';
+        const lab = st === 'done' ? 'Jugada' : st === 'now' ? (r.start <= now ? 'En juego' : 'Próxima') : '';
+        if (st === 'now') read += `${lab === 'En juego' ? 'Ahora se juega' : 'La próxima ronda es'}: ${r.name}, ${lab === 'En juego' ? 'hasta el ' + longDate(r.end).toLowerCase() : 'a partir del ' + longDate(r.start).toLowerCase()}. `;
+        return `<li class="${st}"><span class="rn">${esc(r.name)}<span class="rd">${esc(dateRange(r.start, r.end))}</span></span>${lab ? `<span class="st">${lab}</span>` : ''}</li>`;
+      }).join('')}</ul>
+      <button class="wide w-solid press" data-go="prox">${ico('cal')}Ver próximos partidos</button>`;
+      return { html, read };
+    }
     if (!rows.length) return { html: emptyBox('trophy', 'La clasificación no está disponible ahora mismo.'), read: 'La clasificación no está disponible.' };
     const zones = [];
     rows.forEach(r => { if (r.note && !zones.some(z => z.text === r.note.text)) zones.push(r.note); });
@@ -801,15 +971,20 @@ const VIEW = {
     return { html, read };
   },
 
-  prox({ groups }) {
+  prox({ groups, nextRound }) {
     const lgName = LEAGUES[S.league].long;
-    if (!groups.size) return { html: emptyBox('cal', `No hay partidos programados de ${esc(lgName)} en los próximos días.`), read: `No hay partidos programados de ${lgName} en los próximos días.` };
+    if (!groups.size) {
+      let msg = `No hay partidos programados de ${lgName} en los próximos días.`;
+      if (nextRound) msg += ` Próxima ronda: ${nextRound.name}, a partir del ${longDate(nextRound.start).toLowerCase()}.`;
+      return { html: emptyBox('cal', esc(msg)), read: msg };
+    }
     let html = '', read = `Próximos partidos de ${lgName}. `;
     for (const [k, evs] of groups) {
       const d = fromYMD(k);
       html += `<div class="dayh">${esc(dayLabel(d))}</div>` + evs.map(e => `<div class="nx${isFav(e) ? ' fav' : ''}">
         <div class="nx-time">${isOff(e) ? '<small>Aplazado</small>' : hhmm(e.date)}</div>
         <div class="nx-tt">
+          ${e.round ? `<span class="cchip nx-r${e.lg === 'esp.copa_del_rey' ? ' copa' : ''}">${esc(e.round)}</span>` : ''}
           <div class="nx-t">${crest(e.home.logo, 'sm')}<span>${esc(e.home.name)}</span></div>
           <div class="nx-t">${crest(e.away.logo, 'sm')}<span>${esc(e.away.name)}</span></div>
         </div>
@@ -819,7 +994,7 @@ const VIEW = {
     return { html, read };
   },
 
-  fav({ sum, row, last }) {
+  fav({ sum, row, last, ucl }) {
     let html = '', read = '';
     const anyEv = sum.today || sum.next || last;
     const logo = (row && row.logo) || (anyEv ? (anyEv.home.fav ? anyEv.home : anyEv.away).logo : '') || CONFIG.FAV_LOGO;
@@ -834,29 +1009,36 @@ const VIEW = {
         <div class="stat"><b>${row.d}</b><span>${row.d === 1 ? 'Empatado' : 'Empatados'}</span></div>
         <div class="stat l"><b>${row.l}</b><span>${row.l === 1 ? 'Perdido' : 'Perdidos'}</span></div>
       </div>`;
-      read += `El ${CONFIG.FAV_NAME} va ${ordinal(row.rank)} con ${pts(row.pts)}. Ha ganado ${row.w}, empatado ${row.d} y perdido ${row.l}. `;
+      read += `El ${CONFIG.FAV_NAME} va ${ordinal(row.rank)} en La Liga con ${pts(row.pts)}. Ha ganado ${row.w}, empatado ${row.d} y perdido ${row.l}. `;
+    }
+    if (ucl) {
+      html += `<section class="card" style="margin-top:14px"><p class="kick">En la Champions</p>
+        <div class="bigline"><b>${ucl.rank}º</b><span>${pts(ucl.pts)}</span></div>
+        ${ucl.note ? `<span class="chip"><i style="display:inline-block;width:18px;height:18px;border-radius:6px;background:${ucl.note.color}"></i>${esc(ucl.note.text)}</span>` : ''}
+      </section>`;
+      read += `En la Champions va ${ordinal(ucl.rank)} con ${pts(ucl.pts)}${ucl.note ? ', ' + ucl.note.text : ''}. `;
     }
     const t = sum.today;
     if (t) {
       html += t.state === 'in' ? `<div class="sec live">${ico('live')}Jugando ahora</div>` : `<div class="sec">${ico('clock')}Hoy</div>`;
-      html += matchCard(t, { venue: true });
-      read += (t.state === 'in' ? 'Está jugando ahora. ' : 'Hoy: ') + readMatch(t) + ' ';
+      html += matchCard(t, { venue: true, showComp: true });
+      read += (t.state === 'in' ? 'Está jugando ahora' : 'Hoy juega') + compWords(t) + '. ' + readMatch(t) + ' ';
       if (t.goals.length) read += 'Goles: ' + t.goals.map(g => `${g.who}, ${clockWords(g.min)}`).join('; ') + '. ';
     }
     if (sum.next) {
       const n = sum.next, home = n.home.fav, rival = home ? n.away : n.home;
-      html += `<section class="card"><p class="kick">Próximo partido</p>
+      html += `<section class="card"><p class="kick">Próximo partido · ${esc(compLabel(n.lg))}${n.round ? ' · ' + esc(n.round) : ''}</p>
         <div class="vsrow">${crest(rival.logo, 'lg')}<div class="who">contra el<br>${esc(rival.name)}</div></div>
         <div class="when">${esc(dayLabel(n.date))}<br>a las ${hhmm(n.date)}</div>
         <div class="chips"><span class="chip">${home ? ico('home') + 'En casa' : ico('bus') + 'Fuera de casa'}</span>${n.venue ? `<span class="chip">${ico('pin')}${esc(n.venue)}</span>` : ''}</div>
       </section>`;
-      read += `Próximo partido: ${dayLabel(n.date)}, a las ${hhmm(n.date)}, contra el ${rival.name}, ${home ? 'en casa' : 'fuera de casa'}. `;
+      read += `Próximo partido${compWords(n)}: ${dayLabel(n.date)}, a las ${hhmm(n.date)}, contra el ${rival.name}, ${home ? 'en casa' : 'fuera de casa'}. `;
     }
     if (last && (!t || t.id !== last.id)) {
       const me = last.home.fav ? last.home : last.away, ot = last.home.fav ? last.away : last.home;
       const a = parseInt(me.score), b = parseInt(ot.score);
       const r = a > b ? ['r-w', 'Ganó'] : a === b ? ['r-d', 'Empató'] : ['r-l', 'Perdió'];
-      html += `<section class="card"><p class="kick">Último partido · ${esc(dayLabel(last.date).split(',')[0])}</p>
+      html += `<section class="card"><p class="kick">Último partido · ${esc(compLabel(last.lg))} · ${esc(dayLabel(last.date).split(',')[0])}</p>
         <span class="res ${r[0]}">${r[1]}</span>
         <div class="mini">
           <div class="side">${crest(last.home.logo, 'md')}${esc(last.home.name)}</div>
@@ -864,7 +1046,7 @@ const VIEW = {
           <div class="side">${crest(last.away.logo, 'md')}${esc(last.away.name)}</div>
         </div>
       </section>`;
-      read += `Último partido: ${r[1]}. ${last.home.name} ${last.home.score}, ${last.away.name} ${last.away.score}.`;
+      read += `Último partido${compWords(last)}: ${r[1]}. ${last.home.name} ${last.home.score}, ${last.away.name} ${last.away.score}.`;
     }
     if (!row && !t && !sum.next && !last) html += emptyBox('heart', 'No hay datos del equipo ahora mismo.');
     html += `<button class="wide w-soft press" data-act="testgoal">${ico('bell')}Probar el aviso de gol</button>`;
@@ -874,7 +1056,7 @@ const VIEW = {
 
 /* ---------- Pintar ---------- */
 function frame(screen, inner) {
-  const t = TITLES[screen];
+  const t = titleFor(screen);
   const title = t ? `<h1 class="ptitle"><span class="bub" style="background:${t[2]}">${ico(t[1])}</span>${esc(t[0])}</h1>` : '';
   const toggle = ['vivo', 'tabla', 'prox'].includes(screen) ? leagueToggle() : '';
   return `${topBar(screen)}<main>${title}${toggle}<div id="content">${inner}</div>${footer()}</main>`;
@@ -918,6 +1100,7 @@ function goHome() {
   history.replaceState(null, '', location.pathname + location.search);
   show('home');
 }
+try { history.scrollRestoration = 'manual'; } catch (e) {}
 window.addEventListener('popstate', ev => { S.depth = 0; const s = ev.state && ev.state.s; show(SCREENS.includes(s) ? s : 'home'); });
 
 /* ---------- Leer en voz alta ---------- */
@@ -1022,7 +1205,9 @@ function detectGoal(e) {
   const sc = parseInt(me.score); if (isNaN(sc)) return;
   const seen = storeGet('seen') || {};
   const prev = seen[e.id];
-  storeSet('seen', { [e.id]: sc });
+  seen[e.id] = sc;
+  const keys = Object.keys(seen); if (keys.length > 6) delete seen[keys[0]];
+  storeSet('seen', seen);
   if (typeof prev === 'number' && sc > prev && e.state !== 'pre') goalAlert(e);
 }
 
@@ -1038,11 +1223,11 @@ async function setWake(on) {
 }
 async function checkFav() {
   try {
-    const b = await board(CONFIG.FAV_LEAGUE, todayYMD());
-    const e = b.events.find(isFav) || null;
-    S.favToday = e;
-    if (e) detectGoal(e);
-    setWake(!!e && e.state === 'in');
+    const res = await Promise.allSettled(CONFIG.FAV_LEAGUES.map(lg => board(lg, todayYMD())));
+    const evs = res.flatMap(r => r.status === 'fulfilled' ? r.value.events.filter(isFav) : []);
+    S.favToday = evs[0] || null;
+    evs.forEach(detectGoal);
+    setWake(evs.some(e => e.state === 'in'));
   } catch (e) {}
 }
 
@@ -1070,7 +1255,7 @@ document.addEventListener('click', ev => {
     if (S.league === lg) return;
     S.league = lg; storeSet('league', lg);
     const seg = b.closest('.seg');
-    if (seg) { seg.dataset.active = lg; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.lg === lg)); }
+    if (seg) { seg.dataset.i = LG_KEYS.indexOf(lg); seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.lg === lg)); }
     setTimeout(() => show(S.screen), 260);
     return;
   }
