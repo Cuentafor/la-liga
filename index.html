@@ -500,7 +500,6 @@ const U = {
   def: lg => `${API}/site/v2/sports/soccer/${lg}/scoreboard`,
   table: lg => `${API}/v2/sports/soccer/${lg}/standings`,
   sum: (lg, id) => `${API}/site/v2/sports/soccer/${lg}/summary?event=${id}`,
-  teams: lg => `${API}/site/v2/sports/soccer/${lg}/teams`,
   roster: () => `${API}/site/v2/sports/soccer/${TEAM.league}/teams/${TEAM.id}/roster`,
   sched: (lg, fix) => `${API}/site/v2/sports/soccer/${lg}/teams/${TEAM.id}/schedule${fix ? '?fixture=true' : ''}`,
   news: () => `${API}/site/v2/sports/soccer/${TEAM.league}/news?team=${TEAM.id}`
@@ -857,12 +856,24 @@ function teamMeta(t, lg) {
   return { id, name: teamName(t), short: NAME_FIX[t.shortDisplayName] || t.shortDisplayName || teamName(t), abbr: t.abbreviation || '',
     logo: logoOf(t), color: t.color || '', alt: t.alternateColor || '', league: lg };
 }
+/* Equipos de Primera y Segunda. La lista de equipos de ESPN no se deja leer desde el navegador
+   (no da permiso CORS), así que sale de la clasificación y los colores, de los partidos de la jornada */
 async function loadTeams() {
   if (S.teams) return S.teams;
-  const res = await Promise.allSettled(['esp.1', 'esp.2'].map(lg => getJSON(U.teams(lg), 24 * 3600e3, true)
-    .then(j => (j.sports?.[0]?.leagues?.[0]?.teams || []).map(x => teamMeta(x.team || x, lg)))));
-  const list = res.flatMap(r => r.status === 'fulfilled' ? r.value : []);
-  if (!list.length) throw (res[0].reason || new Error('sin equipos'));
+  const one = async lg => {
+    const [st, sb] = await Promise.all([getJSON(U.table(lg), 6 * 3600e3, true), getJSON(U.def(lg), 3600e3, true).catch(() => null)]);
+    const col = {};
+    (sb?.events || []).forEach(ev => (ev.competitions?.[0]?.competitors || []).forEach(c => { if (c.team?.id != null) col[String(c.team.id)] = c.team; }));
+    const entries = (st.children || []).flatMap(ch => ch.standings?.entries || []).concat(st.standings?.entries || []);
+    return entries.map(e => e.team).filter(Boolean).map(t => {
+      const c = col[String(t.id)] || {};
+      return teamMeta({ ...t, color: t.color || c.color, alternateColor: t.alternateColor || c.alternateColor }, lg);
+    });
+  };
+  const res = await Promise.allSettled(['esp.1', 'esp.2'].map(one));
+  const seen = new Set();
+  const list = res.flatMap(r => r.status === 'fulfilled' ? r.value : []).filter(t => t.id && !seen.has(t.id) && seen.add(t.id));
+  if (!list.length) throw ((res.find(r => r.status === 'rejected') || {}).reason || new Error('sin equipos'));
   S.teams = list;
   return list;
 }
