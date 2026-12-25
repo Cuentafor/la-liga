@@ -26,7 +26,7 @@
   --ink:#F4F6FB; --ink2:#A7ADBE; --ink3:#6E7488;
   --red:#FF2E3F; --acc-rgb:255,46,63; --redglow:rgba(var(--acc-rgb),.55); --on-acc:#fff;
   --stripe2:#F2F2F5; --stripe2-rgb:242,242,245; --tint-rgb:91,140,255; --tint-a:.10; --tint-h:.02;
-  --bad:#FF4D5E; --bad-rgb:255,77,94;
+  --bad:#FF4D5E; --bad-rgb:255,77,94; --crest:none;
   --green:#2BF59C; --amber:#FFC53D; --blue:#5B8CFF;
   --disp:"Big Shoulders","Arial Narrow",Impact,sans-serif;
   --body:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -78,7 +78,7 @@ main{padding:14px 14px calc(100px + env(safe-area-inset-bottom));max-width:640px
 .tag.ghost{background:transparent;border:1px solid var(--line)}
 
 /* ---------- Tarjeta principal ---------- */
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:16px;margin:0 0 16px;background:linear-gradient(165deg,rgba(var(--acc-rgb),.17) 0%,rgba(var(--tint-rgb),var(--tint-h)) 55%,rgba(14,16,23,0) 100%),linear-gradient(165deg,#12141C,#0E1017);border:1px solid rgba(var(--acc-rgb),.45);box-shadow:0 0 0 1px rgba(var(--acc-rgb),.12),0 0 40px rgba(var(--acc-rgb),.18),inset 0 1px 0 rgba(255,255,255,.06)}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:16px;margin:0 0 16px;background:linear-gradient(165deg,rgba(var(--acc-rgb),.17) 0%,rgba(var(--tint-rgb),var(--tint-h)) 55%,rgba(14,16,23,0) 100%),linear-gradient(165deg,rgba(18,20,28,.76),rgba(14,16,23,.86));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(var(--acc-rgb),.45);box-shadow:0 0 0 1px rgba(var(--acc-rgb),.12),0 0 40px rgba(var(--acc-rgb),.18),inset 0 1px 0 rgba(255,255,255,.06)}
 .hero::before{content:"";position:absolute;top:-30%;right:-25%;width:75%;height:170%;transform:rotate(18deg);background:repeating-linear-gradient(90deg,rgba(var(--acc-rgb),.16) 0 16px,rgba(var(--stripe2-rgb),.05) 16px 32px);pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 45%);mask:linear-gradient(90deg,transparent,#000 45%)}
 .hero > *{position:relative}
 .hero.live{animation:glow 2.4s ease-in-out infinite}
@@ -110,6 +110,7 @@ main{padding:14px 14px calc(100px + env(safe-area-inset-bottom));max-width:640px
 .fs-big .mt,.fs-big .seg2 button{font-size:.76rem;padding:0 2px}
 .fs-big .tr{grid-template-columns:1.9rem 26px 1fr 1.75rem 2.5rem}
 .fs-big .tr > :nth-last-child(2){display:none}
+.fs-big .seg2.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-weight:700;font-size:.95rem;padding:0 14px}
 .btn .ic{font-size:1.15rem}
 a.btn{text-decoration:none;color:inherit}
@@ -119,7 +120,7 @@ a.btn{text-decoration:none;color:inherit}
 .btn:active{transform:scale(.97)}
 
 /* ---------- Tarjetas ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 14px}
+.card{background:rgba(16,19,28,.88);border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 14px}
 .card .row{margin:0;background:var(--card2)}
 .posc{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
 .p-n{font-family:var(--disp);font-weight:900;font-size:4.3rem;line-height:.85;color:var(--red);text-shadow:0 0 22px var(--redglow);text-align:center}
@@ -312,6 +313,31 @@ a.lnk{text-decoration:none}
 .sbox.hl b{color:var(--red);text-shadow:0 0 14px var(--redglow)}
 .sbox span{font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
 
+/* ---------- Fondo del equipo: rayas de camiseta y escudo grande ---------- */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#app{position:relative;z-index:1}
+.bg-str{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(var(--acc-rgb),.085) 0 34px,rgba(var(--stripe2-rgb),.04) 34px 68px);
+  -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 38%,transparent 78%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 38%,transparent 78%)}
+.bg-crest{position:absolute;left:calc(50% - 30px);top:74px;width:min(94vw,520px);aspect-ratio:1;background:var(--crest) center/contain no-repeat;opacity:.13;
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)}
+/* Camiseta con dorsal */
+.kit{width:44px;height:44px;flex:none;display:block;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.kit.big{width:84px;height:84px}
+/* Estadísticas de la competición */
+.seg2.two{grid-template-columns:repeat(2,1fr)}
+.stc{margin-top:-4px}
+.lr{display:grid;grid-template-columns:1.4rem 44px 1fr auto;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.lr:last-child{border-bottom:0}
+.lr.fav{background:rgba(var(--acc-rgb),.10);border-radius:12px;padding-left:6px;padding-right:6px}
+.lr-n{min-width:0}
+.lr-n b{display:block;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-n small{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:.75rem;margin-top:3px;white-space:nowrap;overflow:hidden}
+.lr-n small .crest{width:16px;height:16px}
+.lr-v{text-align:right}
+.lr-v b{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-family:var(--disp);font-weight:900;font-size:1.7rem;line-height:1}
+.lr-v small{display:flex;align-items:center;justify-content:flex-end;gap:4px;color:var(--ink3);font-size:.68rem;font-weight:700;margin-top:4px;white-space:nowrap}
+.lr-v small .cr{width:8px;height:11px}
+
 /* ---------- Ajustes, elegir equipo y compartir ---------- */
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .set-row:last-child{border-bottom:0}
@@ -410,6 +436,7 @@ a.lnk{text-decoration:none}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><div class="bg-str"></div><div class="bg-crest"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5"/><path d="M11 18l-6-6 6-6"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></symbol>
@@ -468,7 +495,8 @@ a.lnk{text-decoration:none}
 const CONFIG = {
   REFRESH_MS: 60000,
   PROXY: '',                       // opcional: URL de tu Cloudflare Worker
-  TG_BOT: 'Laligamibot',           // nombre del bot de Telegram de los avisos (sin @). Vacío = no se muestra
+  TG_BOT: 'Laligamibot',
+  STATS_URL: 'https://avisos-futbol.cuentacalifornia.workers.dev/stats',   // goleadores resumidos por tu Worker (pesa mucho menos)           // nombre del bot de Telegram de los avisos (sin @). Vacío = no se muestra
   // Equipo y ajustes de serie según el repositorio (cuentafor.github.io/<repositorio>/)
   // font: tamaño de letra de 0 a 4 (1 = normal) · voice: leer en voz alta el resultado final
   SITES: {
@@ -501,6 +529,8 @@ const U = {
   table: lg => `${API}/v2/sports/soccer/${lg}/standings`,
   sum: (lg, id) => `${API}/site/v2/sports/soccer/${lg}/summary?event=${id}`,
   roster: () => `${API}/site/v2/sports/soccer/${TEAM.league}/teams/${TEAM.id}/roster`,
+  rosterOf: (lg, id) => `${API}/site/v2/sports/soccer/${lg}/teams/${id}/roster`,
+  stats: lg => `${API}/site/v2/sports/soccer/${lg}/statistics`,
   sched: (lg, fix) => `${API}/site/v2/sports/soccer/${lg}/teams/${TEAM.id}/schedule${fix ? '?fixture=true' : ''}`,
   news: () => `${API}/site/v2/sports/soccer/${TEAM.league}/news?team=${TEAM.id}`
 };
@@ -553,7 +583,7 @@ async function pruneCache() {
 const S = {
   screen: 'home', tab: 'home', league: (LEAGUES[storeGet('league')] ? storeGet('league') : 'esp.1'),
   tok: 0, updated: null, offline: false, audioOk: false, speechOk: false, favLive: false, teams: null,
-  clubTab: 'squad', jIdx: {}, jShown: {}, squad: [], match: null, mtab: 'sum', lineSide: null, lastMatch: null, pushed: false,
+  clubTab: 'squad', tview: 'table', stat: 'goals', jIdx: {}, jShown: {}, squad: [], match: null, mtab: 'sum', lineSide: null, lastMatch: null, pushed: false,
   font: Math.max(0, Math.min(4, storeGet('font') ?? SITE.font ?? 1)), voice: storeGet('voice') ?? !!SITE.voice
 };
 
@@ -905,6 +935,38 @@ function vivid(hex) {
   return rgbHex(hslRgb([h, Math.max(s, .7), Math.min(.62, Math.max(.52, l))]));
 }
 const lum = hex => { const c = hexRgb(hex); return c ? (c[0] * 299 + c[1] * 587 + c[2] * 114) / 255000 : 0; };
+/* Camiseta con dorsal: rayas para los equipos que las llevan, lisa con ribetes para el resto */
+const KITS = {
+  '93': { style: 'stripes', c1: '#D2122E', c2: '#FFFFFF' },
+  '1068': { style: 'stripes', c1: '#CB3524', c2: '#FFFFFF' },
+  '83': { style: 'stripes', c1: '#A50044', c2: '#004D98' },
+  '88': { style: 'stripes', c1: '#1E5AA8', c2: '#FFFFFF' },
+  '86': { style: 'solid', c1: '#FFFFFF', c2: '#1B2A5C' }
+};
+const colorDist = (a, b) => { const x = hexRgb(a), y = hexRgb(b); return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) : 999; };
+function kitFor(t) {
+  t = t || {};
+  if (KITS[t.id]) return KITS[t.id];
+  const css = getComputedStyle(document.documentElement).getPropertyValue('--red').trim() || '#FF2E3F';
+  const c1 = hexRgb(t.color) ? '#' + String(t.color).replace('#', '') : (t.id && t.id === TEAM.id ? css : '#3A4258');
+  let c2 = hexRgb(t.alt) ? '#' + String(t.alt).replace('#', '') : null;
+  if (!c2 || colorDist(c1, c2) < 70) c2 = lum(c1) > .6 ? '#1B2233' : '#FFFFFF';
+  return { style: 'solid', c1, c2 };
+}
+const SHIRT = 'M17 5 L10 8 L3 15 L8 21 L12 18.5 L12 43 Q12 44 13 44 L35 44 Q36 44 36 43 L36 18.5 L40 21 L45 15 L38 8 L31 5 Q28 9.5 24 9.5 Q20 9.5 17 5 Z';
+let KIT_N = 0;
+function kitSvg(k, num, big) {
+  const id = 'kc' + (++KIT_N), n = String(num || '').slice(0, 2);
+  const numFill = k.style === 'solid' && lum(k.c1) > .6 ? '#141826' : '#FFFFFF';
+  const inner = k.style === 'stripes'
+    ? [9, 21, 33].map(x => `<rect x="${x}" y="0" width="6" height="48" fill="${k.c2}"/>`).join('')
+    : `<path d="M3 15 L8 21 M45 15 L40 21" stroke="${k.c2}" stroke-width="4"/><path d="M17 5 Q20 9.5 24 9.5 Q28 9.5 31 5" fill="none" stroke="${k.c2}" stroke-width="3.2"/>`;
+  return `<svg class="kit${big ? ' big' : ''}" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="${id}"><path d="${SHIRT}"/></clipPath></defs>`
+    + `<g clip-path="url(#${id})"><rect width="48" height="48" fill="${k.c1}"/>${inner}</g>`
+    + `<path d="${SHIRT}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`
+    + (n ? `<text x="24" y="33.5" text-anchor="middle" font-family="'Big Shoulders', Impact, sans-serif" font-weight="900" font-size="${n.length > 1 ? 16 : 18}" fill="${numFill}" stroke="rgba(0,0,0,.45)" stroke-width="2.2" paint-order="stroke">${esc(n)}</text>` : '')
+    + '</svg>';
+}
 function applyTheme(m) {
   const o = THEMES[m.id] || {};
   const acc = o.acc || vivid(m.color) || vivid(m.alt) || '#FF2E3F';
@@ -927,6 +989,8 @@ function applyTeam(m) {
   TEAM.leagues = [TEAM.league, 'esp.copa_del_rey', ...((eu && eu.lgs) || [])];
   if (!LEAGUES[storeGet('league')]) S.league = TEAM.league;
   applyTheme(m);
+  TEAM.kit = kitFor({ id: TEAM.id, color: m.color, alt: m.alt });
+  document.documentElement.style.setProperty('--crest', `url("${TEAM.logo}")`);
   document.title = `${TEAM.short} · En directo`;
   const at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = TEAM.short;
 }
@@ -1462,7 +1526,7 @@ function ago(d) {
   const dd = Math.round(h / 24); return dd === 1 ? 'ayer' : dd < 7 ? `hace ${dd} días` : shortDate(d);
 }
 const flagImg = p => p.flag ? `<img class="flag" src="${esc(p.flag)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-const avatar = (p, big) => `<span class="av${big ? ' big' : ''}"><span>${esc(p.jersey || '–')}</span></span>`;
+const avatar = (p, big) => kitSvg(TEAM.kit || kitFor({ id: TEAM.id }), p.jersey, big);
 function keyStat(p) {
   if (p.pos === 'G') return [p.st.saves ?? 0, 'PARADAS'];
   if (p.pos === 'D') return [p.st.appearances ?? 0, 'PARTIDOS'];
@@ -1517,6 +1581,88 @@ function openPlayer(id) {
   $('#sheet').hidden = false;
 }
 function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
+
+/* ---------- Estadísticas de cada competición ---------- */
+const STAT_CATS = { goals: 'Goleadores', assists: 'Asistencias', cards: 'Tarjetas', gk: 'Porteros' };
+const hasRosterStats = lg => lg === 'esp.1' || lg === 'esp.2';
+/* Goleadores y asistentes tal como los da ESPN (respuesta grande: más de 600 KB) */
+function parseLeaders(j) {
+  const pick = name => (((j.stats || []).find(x => x.name === name) || {}).leaders || []).map(l => {
+    const a = l.athlete || {}, t = a.team || {};
+    const apps = (a.statistics || []).find(x => x.name === 'appearances');
+    return { id: String(a.id ?? ''), name: a.displayName || '', short: a.shortName || a.displayName || '', jersey: a.jersey || '',
+      team: { id: String(t.id ?? ''), name: teamName(t), abbr: t.abbreviation || '', logo: logoOf(t), color: t.color || '', alt: t.alternateColor || '' },
+      value: Number(l.value) || 0, apps: apps ? Number(apps.value) || null : null };
+  });
+  return { goals: pick('goalsLeaders'), assists: pick('assistsLeaders') };
+}
+/* Primero el resumen de tu Worker (unos KB); si no responde, ESPN directamente */
+async function leaders(lg) {
+  if (CONFIG.STATS_URL) {
+    try { const j = await getJSON(`${CONFIG.STATS_URL}?lg=${encodeURIComponent(lg)}`, 30 * 60e3, true); if (j && Array.isArray(j.goals)) return j; } catch (e) {}
+  }
+  return parseLeaders(await getJSON(U.stats(lg), 60 * 60e3, false));
+}
+/* Todos los jugadores de Primera o Segunda con sus números (una plantilla por equipo) */
+async function leaguePlayers(lg) {
+  const rows = await table(lg);
+  if (!rows.length) throw new Error('sin clasificación');
+  const res = await Promise.allSettled(rows.map(r => getJSON(U.rosterOf(lg, r.id), 12 * 3600e3, true)
+    .then(j => (j.athletes || []).flatMap(x => Array.isArray(x.items) ? x.items : [x]).map(a => ({ ...normPlayer(a), team: { id: r.id, name: r.name, logo: r.logo } })))));
+  const list = res.flatMap(x => x.status === 'fulfilled' ? x.value : []);
+  if (!list.length) throw ((res.find(x => x.status === 'rejected') || {}).reason || new Error('sin plantillas'));
+  return list;
+}
+function rankFromPlayers(list, cat) {
+  const st = p => p.st || {};
+  const base = p => ({ id: p.id, name: p.name, short: p.short, jersey: p.jersey, team: p.team, apps: st(p).appearances || 0 });
+  if (cat === 'goals' || cat === 'assists') {
+    const k = cat === 'goals' ? 'totalGoals' : 'goalAssists';
+    return list.filter(p => (st(p)[k] || 0) > 0)
+      .sort((a, b) => (st(b)[k] - st(a)[k]) || ((st(a).appearances || 0) - (st(b).appearances || 0)))
+      .slice(0, 10).map(p => ({ ...base(p), value: st(p)[k] }));
+  }
+  if (cat === 'cards') {
+    return list.filter(p => (st(p).yellowCards || 0) + (st(p).redCards || 0) > 0)
+      .sort((a, b) => ((st(b).yellowCards || 0) - (st(a).yellowCards || 0)) || ((st(b).redCards || 0) - (st(a).redCards || 0)))
+      .slice(0, 10).map(p => ({ ...base(p), yc: st(p).yellowCards || 0, rc: st(p).redCards || 0 }));
+  }
+  const gks = list.filter(p => p.pos === 'G' && (st(p).appearances || 0) > 0);
+  const min = Math.max(2, Math.round(Math.max(0, ...gks.map(p => st(p).appearances)) / 2));
+  return gks.filter(p => st(p).appearances >= min)
+    .map(p => ({ ...base(p), conc: st(p).goalsConceded || 0, saves: st(p).saves || 0, ratio: (st(p).goalsConceded || 0) / st(p).appearances }))
+    .sort((a, b) => (a.ratio - b.ratio) || (b.apps - a.apps)).slice(0, 10);
+}
+async function statsData(lg, cat) {
+  const d = { lg, cat, items: [] };
+  if (cat === 'goals' || cat === 'assists') {
+    try { d.items = ((await leaders(lg))[cat] || []).slice(0, 10); } catch (e) {}
+    if (!d.items.length && hasRosterStats(lg)) d.items = rankFromPlayers(await leaguePlayers(lg), cat);
+  } else d.items = rankFromPlayers(await leaguePlayers(lg), cat);
+  if (hasRosterStats(lg)) { try { const m = {}; (await loadTeams()).forEach(t => { m[t.id] = { color: t.color, alt: t.alt }; }); d.colors = m; } catch (e) {} }
+  return d;
+}
+function lgStatsView(d) {
+  const cats = hasRosterStats(d.lg) ? ['goals', 'assists', 'cards', 'gk'] : ['goals', 'assists'];
+  const chips = `<div class="comps stc" role="tablist" aria-label="Estadística">${cats.map(c => `<button class="cp${d.cat === c ? ' on' : ''}" data-stat="${c}">${STAT_CATS[c]}</button>`).join('')}</div>`;
+  const lgName = esc(LEAGUES[d.lg].long);
+  if (!d.items.length) return chips + emptyBox('stats', `ESPN no tiene ahora mismo estas estadísticas de ${lgName}.`);
+  const colors = d.colors || {};
+  const rows = d.items.map((it, i) => {
+    const tc = colors[it.team.id] || {};
+    const kit = kitFor({ id: it.team.id, color: it.team.color || tc.color, alt: it.team.alt || tc.alt });
+    let val, sub;
+    if (d.cat === 'cards') { val = `<i class="cy"></i>${it.yc}`; sub = it.rc ? `<i class="cr"></i>${it.rc} roja${it.rc > 1 ? 's' : ''}` : (it.apps ? `${it.apps} PJ` : ''); }
+    else if (d.cat === 'gk') { val = it.ratio.toFixed(2).replace('.', ','); sub = `${it.conc} en ${it.apps} PJ`; }
+    else { val = String(it.value); sub = it.apps ? `${it.apps} PJ` : ''; }
+    return `<div class="lr${it.team.id === TEAM.id ? ' fav' : ''}"><span class="rk-i">${i + 1}</span>${kitSvg(kit, it.jersey)}`
+      + `<span class="lr-n"><b>${esc(it.name)}</b><small>${crest(it.team.logo, 'sm')}${esc(it.team.name)}</small></span>`
+      + `<span class="lr-v"><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+  }).join('');
+  const what = { goals: 'Goles', assists: 'Asistencias de gol', cards: 'Tarjetas amarillas (y rojas)', gk: 'Goles encajados por partido, entre los porteros que han jugado al menos la mitad de partidos que el que más' }[d.cat];
+  const extra = hasRosterStats(d.lg) ? '' : ' En esta competición ESPN solo da goleadores y asistentes.';
+  return chips + `<section class="card" style="padding:6px 12px">${rows}</section><p class="note">${what} en ${lgName}, según ESPN.${extra}</p>`;
+}
 
 /* ---------- Temporada del equipo (favSeason está más arriba) ---------- */
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -1592,6 +1738,10 @@ const LOAD = {
     return { b, prev };
   },
   async table() {
+    if (S.tview === 'stats') {
+      if (!hasRosterStats(S.league) && (S.stat === 'cards' || S.stat === 'gk')) S.stat = 'goals';
+      return { stats: await statsData(S.league, S.stat) };
+    }
     if (LEAGUES[S.league].noTable) {
       let rounds = (await board(S.league, todayYMD())).rounds;
       if (!rounds.length) rounds = (await defBoard(S.league)).rounds;
@@ -1687,7 +1837,13 @@ const VIEW = {
     if (done.length) html += `<div class="sec done">${ico('check')}Terminados</div>` + done.map(matchRow).join('');
     return { html };
   },
-  table({ rows, rounds }) {
+  table(d) {
+    const tog = `<div class="seg2 two"><button class="${S.tview !== 'stats' ? 'on' : ''}" data-tview="table">${ico('trophy')}${LEAGUES[S.league].noTable ? 'Rondas' : 'Clasificación'}</button>`
+      + `<button class="${S.tview === 'stats' ? 'on' : ''}" data-tview="stats">${ico('stats')}Estadísticas</button></div>`;
+    if (d.stats) return { html: tog + lgStatsView(d.stats) };
+    return { html: tog + VIEW._table(d).html };
+  },
+  _table({ rows, rounds }) {
     if (rounds) {
       if (!rounds.length) return { html: emptyBox('trophy', 'Las rondas de la Copa no están disponibles ahora mismo.') };
       const today = startOfToday(), now = new Date();
@@ -1752,7 +1908,7 @@ const VIEW = {
 
 /* ---------- Pintar ---------- */
 function frame(screen, inner) {
-  const titles = { club: TEAM.name, live: 'Directo', table: LEAGUES[S.league].noTable ? 'Rondas' : 'Clasificación', cal: 'Calendario', pick: 'Elige tu equipo' };
+  const titles = { club: TEAM.name, live: 'Directo', table: S.tview === 'stats' ? 'Estadísticas' : LEAGUES[S.league].noTable ? 'Rondas' : 'Clasificación', cal: 'Calendario', pick: 'Elige tu equipo' };
   const t = titles[screen];
   const head = screen === 'match' ? matchHeader() : screen === 'pick' ? pickHeader() : topHeader();
   return `${head}<main>${t ? `<h1 class="ttl">${esc(t)}</h1>` : ''}${['live', 'table', 'cal'].includes(screen) ? compSelector() : ''}
@@ -1967,7 +2123,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tick
 /* ---------- Toques ---------- */
 document.addEventListener('click', ev => {
   if (ev.target.id === 'sheet') return closeSheet();
-  const b = ev.target.closest('[data-match],[data-share],[data-tab],[data-lg],[data-act],[data-mtab],[data-side],[data-club],[data-player],[data-jor],[data-team]');
+  const b = ev.target.closest('[data-match],[data-share],[data-tab],[data-lg],[data-act],[data-mtab],[data-side],[data-club],[data-player],[data-jor],[data-team],[data-tview],[data-stat]');
   if (!b) return;
   const d = b.dataset;
   if (d.team) return chooseTeam(d.team);
@@ -1978,6 +2134,8 @@ document.addEventListener('click', ev => {
     else S.jIdx[S.league] = (S.jShown[S.league] ?? 0) + (+d.jor);
     return show('cal');
   }
+  if (d.tview) { if (S.tview !== d.tview) { S.tview = d.tview; show('table'); } return; }
+  if (d.stat) { if (S.stat !== d.stat) { S.stat = d.stat; show('table'); } return; }
   if (d.club) { if (S.clubTab !== d.club) { S.clubTab = d.club; show('club'); } return; }
   if (d.match) { const [lg, id, day] = d.match.split('|'); return openMatch(lg, id, day); }
   if (d.share !== undefined && d.share !== '') { if (b.id === 'gshare') closeGoal(); return openShare(d.share); }
