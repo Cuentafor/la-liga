@@ -26,7 +26,7 @@
   --ink:#F4F6FB; --ink2:#A7ADBE; --ink3:#6E7488;
   --red:#FF2E3F; --acc-rgb:255,46,63; --redglow:rgba(var(--acc-rgb),.55); --on-acc:#fff;
   --stripe2:#F2F2F5; --stripe2-rgb:242,242,245; --tint-rgb:91,140,255; --tint-a:.10; --tint-h:.02;
-  --bad:#FF4D5E; --bad-rgb:255,77,94; --crest:none;
+  --bad:#FF4D5E; --bad-rgb:255,77,94; --crest:none; --k1-rgb:255,46,63; --k2-rgb:242,242,245;
   --green:#2BF59C; --amber:#FFC53D; --blue:#5B8CFF;
   --disp:"Big Shoulders","Arial Narrow",Impact,sans-serif;
   --body:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -316,10 +316,14 @@ a.lnk{text-decoration:none}
 /* ---------- Fondo del equipo: rayas de camiseta y escudo grande ---------- */
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #app{position:relative;z-index:1}
-.bg-str{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(var(--acc-rgb),.085) 0 34px,rgba(var(--stripe2-rgb),.04) 34px 68px);
+.bg-str{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(var(--k1-rgb),.13) 0 34px,rgba(var(--k2-rgb),.07) 34px 68px);
   -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 38%,transparent 78%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 38%,transparent 78%)}
-.bg-crest{position:absolute;left:calc(50% - 30px);top:74px;width:min(94vw,520px);aspect-ratio:1;background:var(--crest) center/contain no-repeat;opacity:.13;
-  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)}
+.bg-crest{position:absolute;left:50%;top:50%;width:min(86vw,460px);aspect-ratio:1;transform:translate(-50%,-46%);background:var(--crest) center/contain no-repeat;opacity:.15}
+/* Camiseta lisa: rayas de su mismo color (tono sobre tono); aros, banda o franja según la camiseta */
+.kit-plain .bg-str{background:repeating-linear-gradient(90deg,rgba(var(--k1-rgb),.16) 0 34px,rgba(var(--k1-rgb),.05) 34px 68px)}
+.kit-hoops .bg-str{background:repeating-linear-gradient(180deg,rgba(var(--k1-rgb),.13) 0 34px,rgba(var(--k2-rgb),.07) 34px 68px)}
+.kit-sash .bg-str{background:linear-gradient(118deg,transparent 36%,rgba(var(--k2-rgb),.24) 36% 50%,transparent 50%),repeating-linear-gradient(90deg,rgba(var(--k1-rgb),.16) 0 34px,rgba(var(--k1-rgb),.05) 34px 68px)}
+.kit-band .bg-str{background:linear-gradient(180deg,transparent 16%,rgba(var(--k2-rgb),.22) 16% 24%,transparent 24%),repeating-linear-gradient(90deg,rgba(var(--k1-rgb),.16) 0 34px,rgba(var(--k1-rgb),.05) 34px 68px)}
 /* Camiseta con dorsal */
 .kit{width:44px;height:44px;flex:none;display:block;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 .kit.big{width:84px;height:84px}
@@ -935,6 +939,58 @@ function vivid(hex) {
   return rgbHex(hslRgb([h, Math.max(s, .7), Math.min(.62, Math.max(.52, l))]));
 }
 const lum = hex => { const c = hexRgb(hex); return c ? (c[0] * 299 + c[1] * 587 + c[2] * 114) / 255000 : 0; };
+/* Camiseta y colores reales de los equipos de Primera y Segunda (por nombre; ESPN da el rojo a muchos).
+   style: stripes (rayas), plain (lisa), hoops (aros), sash (franja diagonal), band (banda en el pecho)
+   c1/c2: colores de la camiseta · acc: color de botones y detalles · tint: brillo secundario */
+const TEAM_STYLE = [
+  [/real-sociedad/, { style: 'stripes', c1: '#0067B1', c2: '#FFFFFF', acc: '#2384E0', tint: '#FFFFFF' }],
+  [/athletic/, { style: 'stripes', c1: '#E2001A', c2: '#FFFFFF', acc: '#EE2737', tint: '#FFFFFF' }],
+  [/^atletico(-de)?-madrid|^atletico$|^atleti$/, { style: 'stripes', c1: '#CB3524', c2: '#FFFFFF', acc: '#E1333A', tint: '#2C4BB4' }],
+  [/^barcelona$|^fc-barcelona/, { style: 'stripes', c1: '#A50044', c2: '#004D98', acc: '#D8125B', tint: '#1D5BD8' }],
+  [/^real-madrid$/, { style: 'plain', c1: '#FFFFFF', c2: '#D4AF37', acc: '#F4F6FA', tint: '#D4AF37' }],
+  [/betis/, { style: 'stripes', c1: '#00954C', c2: '#FFFFFF', acc: '#16A34A', tint: '#FFFFFF' }],
+  [/^villarreal/, { style: 'plain', c1: '#FFE667', c2: '#005187', acc: '#FFD60A', tint: '#1E5AA8' }],
+  [/^valencia/, { style: 'plain', c1: '#FFFFFF', c2: '#111111', acc: '#FF8A1F', tint: '#FFFFFF' }],
+  [/^sevilla/, { style: 'plain', c1: '#FFFFFF', c2: '#D4021D', acc: '#E2231A', tint: '#FFFFFF' }],
+  [/celta/, { style: 'plain', c1: '#8AC3EE', c2: '#FFFFFF', acc: '#6CB8EE', tint: '#FFFFFF' }],
+  [/getafe/, { style: 'plain', c1: '#005999', c2: '#FFFFFF', acc: '#1F7AE0', tint: '#FFFFFF' }],
+  [/osasuna/, { style: 'plain', c1: '#D91A21', c2: '#0A346F', acc: '#E3262E', tint: '#2A4D9B' }],
+  [/mallorca/, { style: 'plain', c1: '#E20613', c2: '#111111', acc: '#E5202B', tint: '#F2C230' }],
+  [/rayo/, { style: 'sash', c1: '#FFFFFF', c2: '#E53027', acc: '#E53027', tint: '#FFFFFF' }],
+  [/girona/, { style: 'stripes', c1: '#CD2534', c2: '#FFFFFF', acc: '#E0313F', tint: '#FFFFFF' }],
+  [/espanyol/, { style: 'stripes', c1: '#007FC8', c2: '#FFFFFF', acc: '#1E90E0', tint: '#FFFFFF' }],
+  [/alaves/, { style: 'stripes', c1: '#0761AF', c2: '#FFFFFF', acc: '#1F7AE0', tint: '#FFFFFF' }],
+  [/levante/, { style: 'stripes', c1: '#004D98', c2: '#B4053F', acc: '#2B6BD6', tint: '#C0134B' }],
+  [/elche/, { style: 'band', c1: '#FFFFFF', c2: '#05642C', acc: '#16A34A', tint: '#FFFFFF' }],
+  [/oviedo/, { style: 'plain', c1: '#0047AB', c2: '#FFFFFF', acc: '#1F6FE0', tint: '#FFFFFF' }],
+  [/las-palmas/, { style: 'plain', c1: '#FFE400', c2: '#0055A5', acc: '#FFD60A', tint: '#1E6FD9' }],
+  [/leganes/, { style: 'stripes', c1: '#1D4E9E', c2: '#FFFFFF', acc: '#2B6BD6', tint: '#FFFFFF' }],
+  [/valladolid/, { style: 'stripes', c1: '#921B88', c2: '#FFFFFF', acc: '#A83CC0', tint: '#FFFFFF' }],
+  [/^deportivo(-de)?(-la)?-coruna|^deportivo$|coruna/, { style: 'stripes', c1: '#0067B1', c2: '#FFFFFF', acc: '#2384E0', tint: '#FFFFFF' }],
+  [/racing(-de)?-santander|^racing$/, { style: 'plain', c1: '#FFFFFF', c2: '#00A650', acc: '#19B35A', tint: '#FFFFFF' }],
+  [/sporting(-de)?-gijon/, { style: 'stripes', c1: '#E30613', c2: '#FFFFFF', acc: '#E5202B', tint: '#FFFFFF' }],
+  [/zaragoza/, { style: 'plain', c1: '#FFFFFF', c2: '#0A47A9', acc: '#2B65D9', tint: '#FFFFFF' }],
+  [/almeria/, { style: 'stripes', c1: '#E00E2D', c2: '#FFFFFF', acc: '#E5263B', tint: '#FFFFFF' }],
+  [/granada/, { style: 'hoops', c1: '#C8102E', c2: '#FFFFFF', acc: '#E0263B', tint: '#FFFFFF' }],
+  [/cadiz/, { style: 'plain', c1: '#FCDD09', c2: '#003A8C', acc: '#FFD60A', tint: '#1E5AD8' }],
+  [/eibar/, { style: 'stripes', c1: '#A50034', c2: '#003DA5', acc: '#D61F5C', tint: '#1D5BD8' }],
+  [/huesca/, { style: 'stripes', c1: '#A6192E', c2: '#0D2C6C', acc: '#D12A44', tint: '#2445A8' }],
+  [/mirandes/, { style: 'plain', c1: '#D50032', c2: '#111111', acc: '#E2264A', tint: '#FFFFFF' }],
+  [/castellon/, { style: 'stripes', c1: '#FFFFFF', c2: '#111111', acc: '#F4F6FA', tint: '#9AA3B8' }],
+  [/cartagena/, { style: 'stripes', c1: '#FFFFFF', c2: '#111111', acc: '#F4F6FA', tint: '#9AA3B8' }],
+  [/cordoba/, { style: 'stripes', c1: '#007A33', c2: '#FFFFFF', acc: '#16A34A', tint: '#FFFFFF' }],
+  [/malaga/, { style: 'stripes', c1: '#2E7FC1', c2: '#FFFFFF', acc: '#2E8BE0', tint: '#FFFFFF' }],
+  [/tenerife/, { style: 'plain', c1: '#FFFFFF', c2: '#003DA5', acc: '#2B65D9', tint: '#FFFFFF' }],
+  [/burgos/, { style: 'plain', c1: '#FFFFFF', c2: '#111111', acc: '#F4F6FA', tint: '#9AA3B8' }],
+  [/cultural/, { style: 'plain', c1: '#FFFFFF', c2: '#8B1E3F', acc: '#F4F6FA', tint: '#C0134B' }],
+  [/alcorcon/, { style: 'plain', c1: '#FFE600', c2: '#0047AB', acc: '#FFD60A', tint: '#1F6FE0' }]
+];
+function styleFor(t) {
+  const k = normKey((t && (t.name || t.short)) || '');
+  if (!k) return null;
+  for (const [re, st] of TEAM_STYLE) if (re.test(k)) return st;
+  return null;
+}
 /* Camiseta con dorsal: rayas para los equipos que las llevan, lisa con ribetes para el resto */
 const KITS = {
   '93': { style: 'stripes', c1: '#D2122E', c2: '#FFFFFF' },
@@ -946,6 +1002,8 @@ const KITS = {
 const colorDist = (a, b) => { const x = hexRgb(a), y = hexRgb(b); return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) : 999; };
 function kitFor(t) {
   t = t || {};
+  const real = styleFor(t);
+  if (real) return { style: real.style, c1: real.c1, c2: real.c2 };
   if (KITS[t.id]) return KITS[t.id];
   const css = getComputedStyle(document.documentElement).getPropertyValue('--red').trim() || '#FF2E3F';
   const c1 = hexRgb(t.color) ? '#' + String(t.color).replace('#', '') : (t.id && t.id === TEAM.id ? css : '#3A4258');
@@ -957,10 +1015,14 @@ const SHIRT = 'M17 5 L10 8 L3 15 L8 21 L12 18.5 L12 43 Q12 44 13 44 L35 44 Q36 4
 let KIT_N = 0;
 function kitSvg(k, num, big) {
   const id = 'kc' + (++KIT_N), n = String(num || '').slice(0, 2);
-  const numFill = k.style === 'solid' && lum(k.c1) > .6 ? '#141826' : '#FFFFFF';
-  const inner = k.style === 'stripes'
-    ? [9, 21, 33].map(x => `<rect x="${x}" y="0" width="6" height="48" fill="${k.c2}"/>`).join('')
-    : `<path d="M3 15 L8 21 M45 15 L40 21" stroke="${k.c2}" stroke-width="4"/><path d="M17 5 Q20 9.5 24 9.5 Q28 9.5 31 5" fill="none" stroke="${k.c2}" stroke-width="3.2"/>`;
+  const lisa = k.style !== 'stripes' && k.style !== 'hoops';
+  const numFill = lisa && lum(k.c1) > .6 ? '#141826' : '#FFFFFF';
+  const trim = `<path d="M3 15 L8 21 M45 15 L40 21" stroke="${k.c2}" stroke-width="4"/><path d="M17 5 Q20 9.5 24 9.5 Q28 9.5 31 5" fill="none" stroke="${k.c2}" stroke-width="3.2"/>`;
+  const inner = k.style === 'stripes' ? [9, 21, 33].map(x => `<rect x="${x}" y="0" width="6" height="48" fill="${k.c2}"/>`).join('')
+    : k.style === 'hoops' ? [13, 24, 35].map(y => `<rect x="0" y="${y}" width="48" height="5.5" fill="${k.c2}"/>`).join('')
+    : k.style === 'sash' ? `<path d="M6 41 L14 46 L44 14 L37 8 Z" fill="${k.c2}"/>` + trim
+    : k.style === 'band' ? `<rect x="0" y="19" width="48" height="6" fill="${k.c2}"/>` + trim
+    : trim;
   return `<svg class="kit${big ? ' big' : ''}" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="${id}"><path d="${SHIRT}"/></clipPath></defs>`
     + `<g clip-path="url(#${id})"><rect width="48" height="48" fill="${k.c1}"/>${inner}</g>`
     + `<path d="${SHIRT}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`
@@ -968,7 +1030,8 @@ function kitSvg(k, num, big) {
     + '</svg>';
 }
 function applyTheme(m) {
-  const o = THEMES[m.id] || {};
+  const real = styleFor(m);
+  const o = real ? { acc: real.acc, tint: real.tint, tintA: .22, tintH: .08 } : (THEMES[m.id] || {});
   const acc = o.acc || vivid(m.color) || vivid(m.alt) || '#FF2E3F';
   const altV = vivid(m.alt);
   const tint = o.tint || (altV && altV !== acc ? altV : acc);
@@ -979,6 +1042,13 @@ function applyTheme(m) {
   st.setProperty('--on-acc', light ? '#0A0A0F' : '#fff');
   st.setProperty('--stripe2', stripe2); st.setProperty('--stripe2-rgb', hexRgb(stripe2).join(','));
   st.setProperty('--tint-rgb', hexRgb(tint).join(',')); st.setProperty('--tint-a', String(o.tintA ?? .16)); st.setProperty('--tint-h', String(o.tintH ?? .06));
+  /* Rayas del fondo con la camiseta del equipo */
+  const kit = kitFor(m);
+  st.setProperty('--k1-rgb', (hexRgb(kit.c1) || hexRgb(acc)).join(','));
+  st.setProperty('--k2-rgb', (hexRgb(kit.c2) || [242, 242, 245]).join(','));
+  const cl = document.documentElement.classList;
+  ['kit-plain', 'kit-hoops', 'kit-sash', 'kit-band'].forEach(c => cl.remove(c));
+  if (kit.style !== 'stripes') cl.add(kit.style === 'solid' ? 'kit-plain' : 'kit-' + kit.style);
 }
 function applyTeam(m) {
   TEAM.id = String(m.id); TEAM.name = m.name || 'Mi equipo'; TEAM.short = m.short || TEAM.name; TEAM.abbr = m.abbr || '';
@@ -989,7 +1059,7 @@ function applyTeam(m) {
   TEAM.leagues = [TEAM.league, 'esp.copa_del_rey', ...((eu && eu.lgs) || [])];
   if (!LEAGUES[storeGet('league')]) S.league = TEAM.league;
   applyTheme(m);
-  TEAM.kit = kitFor({ id: TEAM.id, color: m.color, alt: m.alt });
+  TEAM.kit = kitFor({ id: TEAM.id, name: TEAM.name, color: m.color, alt: m.alt });
   document.documentElement.style.setProperty('--crest', `url("${TEAM.logo}")`);
   document.title = `${TEAM.short} · En directo`;
   const at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = TEAM.short;
@@ -1650,7 +1720,7 @@ function lgStatsView(d) {
   const colors = d.colors || {};
   const rows = d.items.map((it, i) => {
     const tc = colors[it.team.id] || {};
-    const kit = kitFor({ id: it.team.id, color: it.team.color || tc.color, alt: it.team.alt || tc.alt });
+    const kit = kitFor({ id: it.team.id, name: it.team.name, color: it.team.color || tc.color, alt: it.team.alt || tc.alt });
     let val, sub;
     if (d.cat === 'cards') { val = `<i class="cy"></i>${it.yc}`; sub = it.rc ? `<i class="cr"></i>${it.rc} roja${it.rc > 1 ? 's' : ''}` : (it.apps ? `${it.apps} PJ` : ''); }
     else if (d.cat === 'gk') { val = it.ratio.toFixed(2).replace('.', ','); sub = `${it.conc} en ${it.apps} PJ`; }

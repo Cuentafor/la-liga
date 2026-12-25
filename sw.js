@@ -3,7 +3,7 @@
    - Siempre intenta bajar la versión nueva de index.html; si la red tarda, abre la guardada.
    - Solo toca los archivos de su carpeta: no se mete con las otras apps de cuentafor.github.io
      ni con los datos de ESPN, que gestiona la propia app. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SCOPE = new URL(self.registration.scope).pathname;
 const PREFIX = 'fut-app:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
@@ -27,6 +27,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin || !url.pathname.startsWith(SCOPE)) return;
 
   if (req.mode === 'navigate') {
+    if (url.pathname !== SCOPE && url.pathname !== SCOPE + 'index.html') return;   // otras páginas: sin guardar
     const net = fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(INDEX, copy)); }
       return res;
